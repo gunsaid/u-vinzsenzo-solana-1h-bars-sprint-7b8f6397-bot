@@ -140,7 +140,17 @@ class EMAStrategyBot:
         return orders
 
 def run_simulation(bars_file: str):
-    print(f"Running simulation with {bars_file}")
+    if makefun_bars is None:
+        print("makefun_bars vendor module not available for simulation.")
+        return
+    bot = EMAStrategyBot()
+    print(f"Running simulation with {bars_file}...")
+    try:
+        with open(bars_file, "rb") as f:
+            res = makefun_bars.run(bot.on_batch, input=f)
+            print(f"Simulation completed successfully. Final equity: {res.state.equity}")
+    except Exception as e:
+        print(f"Simulation error: {e}")
 
 def main():
     parser = argparse.ArgumentParser(description="Solana 1H Bars Trading Bot (make.fun)")
